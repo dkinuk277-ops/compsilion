@@ -875,6 +875,27 @@ function adminAppHTML() {
             <label class="tpk"><input type="checkbox" value="Board and executive oversight of AI risk"> Board / executive oversight</label>
             <label class="tpk"><input type="checkbox" value="Bias, fairness, and transparency requirements"> Bias &amp; fairness</label>
             <label class="tpk"><input type="checkbox" value="Regulatory sandboxes and enforcement trends"> Regulatory sandboxes</label>
+            <label class="tpk"><input type="checkbox" value="MCP attacks: tool poisoning, rogue servers and prompt injection via tools"> MCP attacks</label>
+            <label class="tpk"><input type="checkbox" value="Recent AI attacks and incidents: breaches, jailbreaks, data leaks and lessons learned"> Recent AI attacks</label>
+            <label class="tpk"><input type="checkbox" value="Strengthening and hardening the AI stack end to end"> Hardening the AI stack</label>
+            <label class="tpk"><input type="checkbox" value="Guardrails for cloud-hosted AI: LLM APIs, SaaS copilots and shared responsibility"> Guardrails: cloud AI</label>
+            <label class="tpk"><input type="checkbox" value="Guardrails for on-premises and self-hosted AI: models, GPUs, vector stores and internal access"> Guardrails: on-prem AI</label>
+            <label class="tpk"><input type="checkbox" value="Do we need AI tools? Deciding whether and where to adopt AI in the organisation"> Do we need AI tools?</label>
+            <label class="tpk"><input type="checkbox" value="AI adoption decision factors: risk, data sensitivity, cost, vendor, skills and readiness"> AI adoption factors</label>
+            <label class="tpk"><input type="checkbox" value="Build vs buy vs self-host: choosing the right AI deployment model"> Build vs buy vs self-host</label>
+            <label class="tpk"><input type="checkbox" value="Business case, ROI and total cost of ownership for AI tools"> AI business case & ROI</label>
+            <label class="tpk"><input type="checkbox" value="AI procurement and vendor due diligence questionnaire for AI tools"> AI vendor due diligence</label>
+            <label class="tpk"><input type="checkbox" value="Prompt injection and jailbreak defence"> Prompt injection & jailbreaks</label>
+            <label class="tpk"><input type="checkbox" value="AI supply chain security: models, datasets, plugins and dependencies"> AI supply chain</label>
+            <label class="tpk"><input type="checkbox" value="Shadow AI, acceptable use policy and employee AI usage controls"> Shadow AI & acceptable use</label>
+            <label class="tpk"><input type="checkbox" value="Data leakage prevention for LLMs: sensitive data in prompts, outputs and logs"> LLM data leakage (DLP)</label>
+            <label class="tpk"><input type="checkbox" value="AI red teaming and adversarial testing"> AI red teaming</label>
+            <label class="tpk"><input type="checkbox" value="Identity, permissions and least privilege for AI agents and service accounts"> AI agent identity & access</label>
+            <label class="tpk"><input type="checkbox" value="Zero trust and security architecture for AI systems"> Zero trust for AI</label>
+            <label class="tpk"><input type="checkbox" value="Threat modelling AI with OWASP LLM Top 10 and MITRE ATLAS"> OWASP LLM / MITRE ATLAS</label>
+            <label class="tpk"><input type="checkbox" value="Data residency, sovereignty and cross-border decisions for AI workloads"> AI data sovereignty</label>
+            <label class="tpk"><input type="checkbox" value="Logging, monitoring and observability for AI systems"> AI monitoring & logging</label>
+            <label class="tpk"><input type="checkbox" value="AI risk appetite, acceptable risk and adoption readiness assessment"> AI risk appetite</label>
           </div>
           <textarea name="topics_extra" placeholder="Optional: add a custom topic or angle not in the list above" style="margin-top:10px" rows="2"></textarea>
           <input type="hidden" name="topics" id="topics-hidden">
