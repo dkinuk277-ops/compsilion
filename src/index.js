@@ -2109,14 +2109,14 @@ ${issue.body_html || "<p><em>No full content yet — this issue has only the ema
 async function apiPublishedIssues(env) {
   await ensureSchema(env);
   // One issue per calendar day — the latest-sent issue if multiple went out
-  // the same day — within the last 90 days, newest first.
+  // the same day — within the last 365 days, newest first (the page shows 10 per page).
   const { results } = await env.DB.prepare(
     `SELECT i.slug, i.title, i.teaser, i.link, i.tags, i.sent_at
      FROM issues i
      INNER JOIN (
        SELECT date(sent_at) AS d, MAX(sent_at) AS max_sent
        FROM issues
-       WHERE sent_at IS NOT NULL AND sent_at > datetime('now', '-90 days')
+       WHERE sent_at IS NOT NULL AND sent_at > datetime('now', '-365 days')
        GROUP BY d
      ) latest ON date(i.sent_at) = latest.d AND i.sent_at = latest.max_sent
      ORDER BY i.sent_at DESC`

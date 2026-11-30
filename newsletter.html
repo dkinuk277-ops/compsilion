@@ -56,6 +56,13 @@ nav a.lnk.active{color:var(--teal);background:var(--teal-soft);box-shadow:inset 
 .read-link:hover{color:var(--cyan)}
 
 /* Archive heading */
+.pager{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin:28px 0 8px}
+.pager button{font:600 13px var(--sans);min-width:38px;height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--body);cursor:pointer}
+.pager button:hover:not(:disabled){border-color:var(--teal);color:var(--white)}
+.pager button.on{background:linear-gradient(135deg,var(--teal),var(--amber));color:#06060e;border-color:transparent}
+.pager button:disabled{opacity:.35;cursor:default}
+.pager .gap{color:var(--muted);padding:0 4px}
+.pager-info{text-align:center;font:500 12px var(--sans);color:var(--muted);margin-bottom:18px}
 .archive-head{font:700 24px var(--sans);color:var(--white);letter-spacing:-.5px;margin-bottom:24px}
 
 /* Issue list */
@@ -171,28 +178,64 @@ footer a{color:var(--purple)}
 <ul class="issue-list" id="published-list">
 <li class="issue"><div class="issue-body"><p style="color:var(--muted)">Loading&hellip;</p></div></li>
 </ul>
+<div class="pager-info" id="pager-info"></div>
+<nav class="pager" id="pager" aria-label="Issue pages"></nav>
 
 <script>
 (function(){
   var list = document.getElementById('published-list');
   function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-  fetch('/api/newsletter-list').then(function(r){return r.json();}).then(function(items){
-    if(!items || !items.length){ list.innerHTML = '<li class="issue"><div class="issue-body"><p style="color:var(--muted)">No issues published yet.</p></div></li>'; return; }
-    list.innerHTML = items.map(function(it){
-      var d = new Date(String(it.sent_at||'').replace(' ','T')+'Z');
-      var dateStr = isNaN(d) ? '' : d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
-      var href = it.link ? ('/' + it.link) : ('/newsletter/' + it.slug);
-      var tagHtml = it.tags ? '<div class="issue-tags"><span class="tag act">' + escapeHtml(it.tags) + '</span></div>' : '';
-      return '<li class="issue">' +
-        '<div class="issue-date">' + dateStr + '</div>' +
-        '<div class="issue-body">' +
-          '<h3><a href="' + href + '">' + escapeHtml(it.title) + '</a></h3>' +
-          (it.teaser ? '<p>' + escapeHtml(it.teaser) + '</p>' : '') +
-          tagHtml +
-          '<a href="' + href + '" class="read-link" style="margin-top:8px">Read full issue &rarr;</a>' +
-        '</div>' +
-      '</li>';
-    }).join('');
+  var PER = 10, page = 1, items = [];
+  var pager = document.getElementById('pager'), info = document.getElementById('pager-info');
+  function card(it){
+    var d = new Date(String(it.sent_at||'').replace(' ','T')+'Z');
+    var opts = {day:'numeric',month:'short'};
+    if(!isNaN(d) && d.getFullYear() !== new Date().getFullYear()) opts.year = 'numeric';
+    var dateStr = isNaN(d) ? '' : d.toLocaleDateString('en-GB',opts);
+    var href = it.link ? ('/' + it.link) : ('/newsletter/' + it.slug);
+    var tagHtml = it.tags ? '<div class="issue-tags"><span class="tag act">' + escapeHtml(it.tags) + '</span></div>' : '';
+    return '<li class="issue">' +
+      '<div class="issue-date">' + dateStr + '</div>' +
+      '<div class="issue-body">' +
+        '<h3><a href="' + href + '">' + escapeHtml(it.title) + '</a></h3>' +
+        (it.teaser ? '<p>' + escapeHtml(it.teaser) + '</p>' : '') +
+        tagHtml +
+        '<a href="' + href + '" class="read-link" style="margin-top:8px">Read full issue &rarr;</a>' +
+      '</div>' +
+    '</li>';
+  }
+  function btn(label, p, opts){
+    opts = opts || {};
+    return '<button type="button" data-p="' + p + '"' + (opts.on ? ' class="on" aria-current="page"' : '') + (opts.dis ? ' disabled' : '') + (opts.aria ? ' aria-label="' + opts.aria + '"' : '') + '>' + label + '</button>';
+  }
+  function render(){
+    var pages = Math.ceil(items.length / PER);
+    if(page > pages) page = pages;
+    var start = (page - 1) * PER;
+    list.innerHTML = items.slice(start, start + PER).map(card).join('');
+    if(pages <= 1){ pager.innerHTML = ''; info.textContent = ''; return; }
+    var nums = [], i;
+    for(i = 1; i <= pages; i++){
+      if(i === 1 || i === pages || Math.abs(i - page) <= 1) nums.push(i);
+      else if(nums[nums.length - 1] !== '...') nums.push('...');
+    }
+    pager.innerHTML = btn('&larr;', page - 1, {dis: page === 1, aria: 'Newer issues'}) +
+      nums.map(function(n){ return n === '...' ? '<span class="gap">&hellip;</span>' : btn(n, n, {on: n === page}); }).join('') +
+      btn('&rarr;', page + 1, {dis: page === pages, aria: 'Older issues'});
+    info.textContent = 'Showing ' + (start + 1) + '\u2013' + Math.min(start + PER, items.length) + ' of ' + items.length + ' issues';
+  }
+  pager.addEventListener('click', function(e){
+    var b = e.target.closest('button[data-p]');
+    if(!b || b.disabled) return;
+    page = parseInt(b.getAttribute('data-p'), 10);
+    render();
+    var top = document.querySelector('.archive-head');
+    if(top) top.scrollIntoView({behavior:'smooth', block:'start'});
+  });
+  fetch('/api/newsletter-list').then(function(r){return r.json();}).then(function(data){
+    items = data || [];
+    if(!items.length){ list.innerHTML = '<li class="issue"><div class="issue-body"><p style="color:var(--muted)">No issues published yet.</p></div></li>'; return; }
+    render();
   }).catch(function(){
     list.innerHTML = '<li class="issue"><div class="issue-body"><p style="color:var(--muted)">Could not load issues right now.</p></div></li>';
   });
